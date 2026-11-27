@@ -1,8 +1,8 @@
 # Bow River Data Quality Audit
 
-A SQL data quality audit of public water quality monitoring data from the Bow River in Calgary, Alberta, with a Power BI dashboard to follow. The project takes an unvalidated public extract, checks it against the standard data quality dimensions, logs every issue it finds, and turns the clean result into a dashboard.
+A SQL data quality audit of public water quality monitoring data from the Bow River in Calgary, Alberta, with a Power BI dashboard to follow. The project takes an unvalidated public extract, runs five data quality checks against it, logs every issue it finds in one table, and turns the results into a dashboard.
 
-**Status:** in progress. The database, raw load and cleaned staging layer are complete; the reference tables and audit checks are being built now.
+**Status:** in progress. The database, raw load, cleaned staging layer, reference tables and issue log are complete. The data quality checks are being built now.
 
 **Tools:** PostgreSQL, DBeaver, Power BI (planned), Python (initial profiling)
 
@@ -27,7 +27,7 @@ The database is built in layers, so every number can be traced back to the origi
 | `staging` | A cleaned copy: spaces trimmed, blanks turned into NULL, numbers and dates converted into proper types |
 | `ref` | Lookup tables: determinands, physically plausible ranges, station positions along the river |
 | `audit` | One issue log that every data quality check writes to |
-| `mart` | Views for the Power BI dashboard |
+| `mart` | A summary view of issue counts for the Power BI dashboard |
 
 ## Findings so far
 
@@ -50,11 +50,13 @@ The database is built in layers, so every number can be traced back to the origi
 * [x] Database, schemas and raw table
 * [x] Load and reconcile the CSV (594 rows, 6 stations)
 * [x] Staging table: cleaning, type conversion, month first date parsing, primary key
-* [ ] Reference tables
-* [ ] Issue log and data quality checks (completeness, uniqueness, validity, consistency, accuracy, timeliness)
-* [ ] Scorecard and coverage analysis
-* [ ] Compliance against Alberta surface water quality guidelines
-* [ ] Power BI dashboard
+* [x] Reference tables: determinands, plausible ranges, stations
+* [x] Issue log table
+* [ ] Checks 1 and 2: missing fields and duplicates
+* [ ] Checks 3 and 4: values out of range and bad dates
+* [ ] Check 5: gaps in sampling
+* [ ] Summary view of issue counts
+* [ ] Power BI dashboard (one or two pages)
 * [ ] Final write up
 
 ## Repository structure
