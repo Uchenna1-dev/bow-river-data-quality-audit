@@ -62,16 +62,20 @@ The database is built in layers, so every number can be traced back to the origi
 ## Repository structure
 
 ```
+data/
+  raw/bow_river_raw.csv            the extract as downloaded from the Government of Alberta
+  reference/agency_stations.csv    the agency's station list, used to check coverage and coordinates
 sql/
-  01_schema.sql      creates the database layers and the raw table
-  02_load.sql        loads the CSV and stamps each row with its source file
-  03_staging.sql     builds the cleaned, typed staging table
+  01_schema.sql                    creates the database layers and the raw table
+  02_load.sql                      loads the CSV and stamps each row with its source file
+  03_staging.sql                   builds the cleaned, typed staging table
+  04_reference.sql                 builds the sampling point summary and the determinand, range and station lookups
+  05_issue_log.sql                 creates the audit table every check writes to
+  06_checks_completeness.sql       check 1: rows missing a site, date, determinand or result (in progress)
 ```
-
-More scripts will be added as each step is completed.
 
 ## How to run
 
 1. Install PostgreSQL 16 or later and create a database called `water_quality`.
 2. Run the scripts in the `sql` folder in number order.
-3. The load script uses psql's `\copy`; update the file path to where the CSV is saved.
+3. The load script uses psql's `\copy` and reads `data/raw/bow_river_raw.csv`; run it from the repository folder, or update the path.
