@@ -75,20 +75,6 @@ The passing checks stay in the pipeline. They found nothing in this extract, but
 
 **Staging layer sign off:** 594 rows, 0 dates that failed to convert, 0 values that failed to convert.
 
-## Progress
-
-* [x] Database, schemas and raw table
-* [x] Load and reconcile the CSV (594 rows, 6 stations)
-* [x] Staging table: cleaning, type conversion, month first date parsing, primary key
-* [x] Reference tables: determinands, plausible ranges, stations
-* [x] Issue log table
-* [x] Checks 1 and 2: missing fields and duplicates
-* [x] Checks 3 and 4: values out of range and bad dates
-* [x] Check 5: gaps in sampling
-* [x] Summary view of issue counts
-* [x] Power BI dashboard (one or two pages)
-* [x] Final write up
-
 ## Repository structure
 
 ```
