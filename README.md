@@ -2,9 +2,9 @@
 
 A SQL data quality audit of public water quality monitoring data from the Bow River in Calgary, Alberta, with a Power BI dashboard to follow. The project takes an unvalidated public extract, runs five data quality checks against it, logs every issue it finds in one table, and turns the results into a dashboard.
 
-**Status:** SQL pipeline complete. All five data quality checks run and feed a summary view; the Power BI dashboard is being finished.
+**Status:** complete. All five data quality checks run, feed a summary view, and are reported in a two page Power BI dashboard.
 
-**Tools:** PostgreSQL, DBeaver, Power BI (planned), Python (initial profiling)
+**Tools:** PostgreSQL, DBeaver, Power BI, Python (initial profiling)
 
 ## The data
 
@@ -28,6 +28,18 @@ The database is built in layers, so every number can be traced back to the origi
 | `ref` | Lookup tables: determinands, physically plausible ranges, station positions along the river |
 | `audit` | One issue log that every data quality check writes to |
 | `mart` | A summary view of issue counts for the Power BI dashboard |
+
+## Dashboard
+
+The Power BI dashboard reads from the `mart.dq_summary` view and the issue log, so it updates whenever the checks are rerun. Clicking a check in the table filters the rest of the page to that check.
+
+**Page 1: audit results.** Headline counts, every check with a pass or fail marker, the details of each issue, and how many measurements each station contributed.
+
+![Audit results page](images/dashboard_audit_results.png)
+
+**Page 2: sampling coverage.** Measurements per year, coloured by whether the station sits above or below the Bonnybrook outfall. Every downstream sample comes from the 1980s and every upstream sample from the 1990s, which is why the nutrient comparison below cannot be read as proof of an outfall effect.
+
+![Sampling coverage page](images/dashboard_sampling_coverage.png)
 
 ## Audit results
 
@@ -74,8 +86,8 @@ The passing checks stay in the pipeline. They found nothing in this extract, but
 * [x] Checks 3 and 4: values out of range and bad dates
 * [x] Check 5: gaps in sampling
 * [x] Summary view of issue counts
-* [ ] Power BI dashboard (one or two pages)
-* [ ] Final write up
+* [x] Power BI dashboard (one or two pages)
+* [x] Final write up
 
 ## Repository structure
 
@@ -83,6 +95,9 @@ The passing checks stay in the pipeline. They found nothing in this extract, but
 data/
   raw/bow_river_raw.csv            the extract as downloaded from the Government of Alberta
   reference/agency_stations.csv    the agency's station list, used to check coverage and coordinates
+images/
+  dashboard_audit_results.png      Power BI page 1
+  dashboard_sampling_coverage.png  Power BI page 2
 sql/
   01_schema.sql                    creates the database layers and the raw table
   02_load.sql                      loads the CSV and stamps each row with its source file
