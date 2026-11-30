@@ -2,7 +2,7 @@
 
 A SQL data quality audit of public water quality monitoring data from the Bow River in Calgary, Alberta, with a Power BI dashboard to follow. The project takes an unvalidated public extract, runs five data quality checks against it, logs every issue it finds in one table, and turns the results into a dashboard.
 
-**Status:** in progress. The database, raw load, cleaned staging layer, reference tables and issue log are complete. The data quality checks are being built now.
+**Status:** SQL pipeline complete. All five data quality checks run and feed a summary view; the Power BI dashboard is being finished.
 
 **Tools:** PostgreSQL, DBeaver, Power BI (planned), Python (initial profiling)
 
@@ -29,7 +29,25 @@ The database is built in layers, so every number can be traced back to the origi
 | `audit` | One issue log that every data quality check writes to |
 | `mart` | A summary view of issue counts for the Power BI dashboard |
 
-## Findings so far
+## Audit results
+
+Five checks ran against the 594 cleaned rows. Three passed and two found one issue each. Every failure is logged in `audit.dq_issues` with its row ID, so it can be traced back to the source.
+
+| Check | Dimension | Issues found | What it looks for |
+| --- | --- | --- | --- |
+| Missing critical field | Completeness | 0 | Rows with no site, date, determinand or result |
+| Conflicting duplicate | Uniqueness | **1** | Two rows for the same station, time and determinand |
+| Value out of range | Validity | 0 | Results outside the physically possible range, such as a pH above 14 |
+| Invalid sample date | Validity | 0 | Dates in the future or before the agency's records begin (1981) |
+| Sampling gap | Timeliness | **1** | A station going more than a year between visits |
+
+**The conflicting duplicate.** Station AB05BM0025 has two ammonia samples logged at 08:00 on 19 July 1989, with different sample numbers, the same method and different results: 0.28 and 0.11 mg/L. Nothing in the data says which is right, so any average for that station depends on which row is kept. It is logged as high severity.
+
+**The sampling gap.** Station AB05BM0041, below the Bonnybrook outfall, went 629 days without a sample, from October 1982 to July 1984. It is logged as medium severity: no value is wrong, but there is a hole in the record.
+
+The passing checks stay in the pipeline. They found nothing in this extract, but they would catch a problem if new data were loaded. Each check deletes its own old entries before inserting, so the whole audit can be rerun without logging anything twice.
+
+## Profiling findings
 
 **1. The date format trap.** Every date in the file is `MM/DD/YYYY`. 385 rows prove it (the second number is above 12), no row suggests day first, and 209 rows are ambiguous, such as `07/06/1989`. A UK style day first parser would reject 385 rows and silently misdate 194 more, making the data appear to end in 1995. The pipeline parses every date with an explicit month first pattern instead of relying on locale settings.
 
@@ -41,7 +59,7 @@ The database is built in layers, so every number can be traced back to the origi
 
 **5. Nutrients below the outfall, with a caveat.** Below the Bonnybrook outfall, median ammonia is 1.55 mg/L against 0.01 mg/L upstream, and median phosphorus is 1.0 mg/L against 0.019 mg/L. However, the downstream station was sampled in 1981 to 1984 and the upstream stations in 1994 to 1998, so location and time cannot be separated. The result is consistent with an outfall effect but does not prove one.
 
-**Checks passed:** no duplicate rows, no negative or non numeric values, one unit per determinand, and station coordinates that match the agency's station records exactly.
+**Profiling checks passed:** no exact duplicate rows, no negative or non numeric values, one unit per determinand, and station coordinates that match the agency's station records exactly.
 
 **Staging layer sign off:** 594 rows, 0 dates that failed to convert, 0 values that failed to convert.
 
@@ -52,10 +70,10 @@ The database is built in layers, so every number can be traced back to the origi
 * [x] Staging table: cleaning, type conversion, month first date parsing, primary key
 * [x] Reference tables: determinands, plausible ranges, stations
 * [x] Issue log table
-* [ ] Checks 1 and 2: missing fields and duplicates
-* [ ] Checks 3 and 4: values out of range and bad dates
-* [ ] Check 5: gaps in sampling
-* [ ] Summary view of issue counts
+* [x] Checks 1 and 2: missing fields and duplicates
+* [x] Checks 3 and 4: values out of range and bad dates
+* [x] Check 5: gaps in sampling
+* [x] Summary view of issue counts
 * [ ] Power BI dashboard (one or two pages)
 * [ ] Final write up
 
@@ -71,11 +89,15 @@ sql/
   03_staging.sql                   builds the cleaned, typed staging table
   04_reference.sql                 builds the sampling point summary and the determinand, range and station lookups
   05_issue_log.sql                 creates the audit table every check writes to
-  06_checks_completeness.sql       check 1: rows missing a site, date, determinand or result (in progress)
+  06_checks_completeness.sql       checks 1 and 2: missing critical fields and conflicting duplicates
+  07_checks_validity.sql           checks 3 and 4: values outside plausible ranges and invalid sample dates
+  08_checks_coverage.sql           check 5: gaps of more than a year between visits to a station
+  09_summary_view.sql              mart.dq_summary: every check with its issue count, passes included
 ```
 
 ## How to run
 
 1. Install PostgreSQL 16 or later and create a database called `water_quality`.
 2. Run the scripts in the `sql` folder in number order.
-3. The load script uses psql's `\copy` and reads `data/raw/bow_river_raw.csv`; run it from the repository folder, or update the path.
+3. Scripts 06 to 09 can be rerun at any time; each check clears its own old entries first.
+4. The load script uses psql's `\copy` and reads `data/raw/bow_river_raw.csv`; run it from the repository folder, or update the path.
