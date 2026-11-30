@@ -35,11 +35,11 @@ The Power BI dashboard reads from the `mart.dq_summary` view and the issue log, 
 
 **Page 1: audit results.** Headline counts, every check with a pass or fail marker, the details of each issue, and how many measurements each station contributed.
 
-![Audit results page](images/dashboard_audit_results.png)
+![Audit results page](images/DashboardAuditResults.png)
 
 **Page 2: sampling coverage.** Measurements per year, coloured by whether the station sits above or below the Bonnybrook outfall. Every downstream sample comes from the 1980s and every upstream sample from the 1990s, which is why the nutrient comparison below cannot be read as proof of an outfall effect.
 
-![Sampling coverage page](images/dashboard_sampling_coverage.png)
+![Sampling coverage page](images/DashboardSamplingCoverage.png)
 
 ## Audit results
 
@@ -79,21 +79,21 @@ The passing checks stay in the pipeline. They found nothing in this extract, but
 
 ```
 data/
-  raw/bow_river_raw.csv            the extract as downloaded from the Government of Alberta
-  reference/agency_stations.csv    the agency's station list, used to check coverage and coordinates
+  raw/BowRiverRaw.csv            the extract as downloaded from the Government of Alberta
+  reference/AgencyStations.csv    the agency's station list, used to check coverage and coordinates
 images/
-  dashboard_audit_results.png      Power BI page 1
-  dashboard_sampling_coverage.png  Power BI page 2
+  DashboardAuditResults.png      Power BI page 1
+  DashboardSamplingCoverage.png  Power BI page 2
 sql/
-  01_schema.sql                    creates the database layers and the raw table
-  02_load.sql                      loads the CSV and stamps each row with its source file
-  03_staging.sql                   builds the cleaned, typed staging table
-  04_reference.sql                 builds the sampling point summary and the determinand, range and station lookups
-  05_issue_log.sql                 creates the audit table every check writes to
-  06_checks_completeness.sql       checks 1 and 2: missing critical fields and conflicting duplicates
-  07_checks_validity.sql           checks 3 and 4: values outside plausible ranges and invalid sample dates
-  08_checks_coverage.sql           check 5: gaps of more than a year between visits to a station
-  09_summary_view.sql              mart.dq_summary: every check with its issue count, passes included
+  01Schema.sql                    creates the database layers and the raw table
+  02Load.sql                      loads the CSV and stamps each row with its source file
+  03Staging.sql                   builds the cleaned, typed staging table
+  04Reference.sql                 builds the sampling point summary and the determinand, range and station lookups
+  05IssueLog.sql                 creates the audit table every check writes to
+  06ChecksCompleteness.sql       checks 1 and 2: missing critical fields and conflicting duplicates
+  07ChecksValidity.sql           checks 3 and 4: values outside plausible ranges and invalid sample dates
+  08ChecksCoverage.sql           check 5: gaps of more than a year between visits to a station
+  09SummaryView.sql              mart.dq_summary: every check with its issue count, passes included
 ```
 
 ## How to run
@@ -101,4 +101,4 @@ sql/
 1. Install PostgreSQL 16 or later and create a database called `water_quality`.
 2. Run the scripts in the `sql` folder in number order.
 3. Scripts 06 to 09 can be rerun at any time; each check clears its own old entries first.
-4. The load script uses psql's `\copy` and reads `data/raw/bow_river_raw.csv`; run it from the repository folder, or update the path.
+4. The load script uses psql's `\copy` and reads `data/raw/BowRiverRaw.csv`; run it from the repository folder, or update the path.
